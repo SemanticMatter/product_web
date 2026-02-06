@@ -1,0 +1,43 @@
+C4Container
+    title Container Diagram for DataSpaces Platform
+
+    Person(user, "User", "Business User, Ops, or Engineer")
+
+    System_Boundary(c1, "DataSpaces Service Stack") {
+
+        Container(web_ui, "Web User Interface", "Angular", "Provides dashboard, data catalogue, and system configuration.")
+        Container(keycloak, "Identity Provider", "Keycloak", "Handles authentication (OIDC) and authorization.")
+
+        Container(middle_api, "Middle API", "REST API", "UI-facing aggregation layer. Handles file uploads and target resolution.")
+        Container(backend_api, "Backend API", "REST API", "Core logic. Integrates storage, semantics, and automation.")
+
+        Container(ollama, "AI Model Service", "Ollama", "Provides embeddings and LLM inference.")
+        Container(worker, "Workflow Worker", "Prefect Worker", "Executes data pipelines and automation jobs.")
+
+        ContainerDb(mongo, "Documentation DB", "MongoDB", "Stores entities, source/target documentation (JSON).")
+        ContainerDb(postgres, "Catalog & Vector DB", "PostgreSQL + Timescale", "Stores catalogs, embeddings (pgvector), and operational data.")
+        ContainerDb(minio, "Object Storage", "MinIO (S3)", "Stores raw files and artifacts.")
+        ContainerDb(agraph, "Knowledge Graph", "AllegroGraph", "Stores RDF triples and handles SPARQL queries.")
+        ContainerDb(rabbit, "Message Broker", "RabbitMQ", "Handles events, telemetry, and MQTT streams.")
+        ContainerDb(prefect_svr, "Orchestration Server", "Prefect Server", "Manages workflow schedules and metadata.")
+    }
+
+    Rel(user, web_ui, "Uses", "HTTPS")
+    Rel(web_ui, keycloak, "Authenticates", "OIDC/OAuth2")
+    Rel(web_ui, middle_api, "API Calls", "HTTPS/JSON")
+    Rel(web_ui, backend_api, "Direct Data/Blob Fetch", "HTTPS/JSON")
+
+    Rel(middle_api, backend_api, "Delegates requests", "HTTP")
+    Rel(backend_api, keycloak, "Validates Tokens", "OIDC")
+
+    Rel(backend_api, mongo, "Reads/Writes Entities", "TCP")
+    Rel(backend_api, postgres, "Reads/Writes Catalogs", "SQL/TCP")
+    Rel(backend_api, minio, "Manage Objects", "S3 API")
+    Rel(backend_api, agraph, "SPARQL Queries", "HTTP")
+    Rel(backend_api, rabbit, "Publishes Events", "AMQP/MQTT")
+    Rel(backend_api, prefect_svr, "Triggers Workflows", "HTTP")
+
+    Rel(worker, prefect_svr, "Polls for work", "HTTP")
+    Rel(postgres, ollama, "Generates Embeddings", "HTTP (pg_net/trigger)")
+
+    UpdateRelStyle(user, web_ui, $textColor="blue", $lineColor="blue")
