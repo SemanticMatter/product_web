@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Allow repository lib folder even if globally ignored
+!lib/
+!lib/**
